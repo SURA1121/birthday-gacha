@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>くじアプリ</title>
+
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+
+        #result-area {
+            width: 100%;
+            max-width: 300px;
+            height: 300px;
+            margin: 20px auto;
+            /* border: 2px solid #ccc; */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* background-color: #fafafa; */
+        }
+
+        #result-area img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 8px;
+            background-color: #007bff;
+            color: white;
+            margin: 10px;
+        }
+
+        #final-result {
+            display: none;
+            margin-top: 30px;
+        }
+
+        #final-result img {
+            width: 30%;
+            max-width: 150px;
+            margin: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>ささやかな誕生日プレゼントガチャ</h1><br><br>
+
+    <!-- くじ結果の画像表示エリア -->
+    <div id="result-area"></div>
+
+    <!-- ボタン -->
+    <button id="draw-button" onclick="startLottery()">くじを引く</button>
+    <button id="stop-button" style="display:none;" onclick="stopLottery()">ストップ</button>
+
+    <!-- 最終結果 -->
+    <div id="final-result">
+        <h2>最終結果</h2>
+        <div id="final-images"></div>
+    </div>
+
+    <script>
+        // 画像のパスを配列に格納
+        const images = [
+            { src: "image1.jpeg", text: "アフタヌーンティー" },
+            { src: "image2.jpeg", text: "るいくん飯３回分" },
+            { src: "image3.jpeg", text: "るいくん飯３回分" },
+            { src: "image4.jpeg", text: "るいくんパシリ３回分" },
+            { src: "image5.jpeg", text: "るいくんパシリ３回分" },
+            { src: "image6.jpeg", text: "無限ナマコモミモミ" },
+            { src: "image7.jpg", text: "洋服(後日相談)" },
+            { src: "image8.jpg", text: "メタモンセット" },
+            { src: "image9.jpeg", text: "ポケモンカード" },
+            { src: "image10.jpeg", text: "富士急・沼津旅行" }
+        ];
+
+
+        let rollInterval = null;    // くじが回転している状態を管理
+        let results = [];   // 引いたくじの結果を保存
+        let drawCount = 0;
+        let currentRandomImg = null;
+
+        const drumSound = new Audio("drum.m4a");
+        const decisionSound = new Audio("decision.m4a");
+        const resultSound = new Audio("result.m4a");
+
+        function startLottery() {
+            if (drawCount >= 3){
+                showFinalResult();
+                return;
+            } 
+
+            document.getElementById("draw-button").style.display = "none";
+            document.getElementById("stop-button").style.display = "inline-block";
+
+            rollInterval = setInterval(() => {
+                let randomImg;
+
+                drumSound.play();
+
+                // 重複しない画像を選ぶ
+                do {
+                    randomImg = images[Math.floor(Math.random() * images.length)];
+                } while (results.some(r => r.src === randomImg.src));
+
+                currentRandomImg = randomImg;
+
+                document.getElementById("result-area").innerHTML =
+        `<div>
+            <img src="${randomImg.src}">
+            <p>${randomImg.text}</p>
+        </div>`;
+
+
+
+            }, 100);
+        }
+
+        function stopLottery() {
+            clearInterval(rollInterval);
+
+            const imgElement = document.querySelector("#result-area img");
+            const textElement = document.querySelector("#result-area p");
+
+            const finalResult = {
+                src: imgElement.src,
+                text: textElement.textContent
+            };
+
+            //results.push(finalResult);
+            results.push(currentRandomImg);
+            drawCount++;
+
+            decisionSound.play();
+
+            document.getElementById("stop-button").style.display = "none";
+
+            if (drawCount < 3) {
+                document.getElementById("draw-button").style.display = "inline-block";
+            } else {
+                //showFinalResult();
+                document.getElementById("draw-button").innerText = "結果を見る";
+                document.getElementById("draw-button").style.display = "inline-block";
+            }
+        }
+
+
+        function showFinalResult() {
+            document.getElementById("result-area").style.display = "none";
+            document.getElementById("draw-button").style.display = "none";
+            document.getElementById("stop-button").style.display = "none";
+
+            const finalArea = document.getElementById("final-images");
+            finalArea.innerHTML = "";
+
+            results.forEach(item => {
+                finalArea.innerHTML += `
+                    <div style="display:inline-block; margin:10px;">
+                        <img src="${item.src}" style="width:120px;">
+                        <p>${item.text}</p>
+                    </div>
+                `;
+            });
+
+            //resultSound.play();
+            document.getElementById("final-result").style.display = "block";
+            
+        }
+
+    </script>
+
+</body>
+</html>
